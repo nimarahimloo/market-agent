@@ -113,6 +113,9 @@ class SDKServer {
 
   private getSessionSecret() {
     const secret = ENV.cookieSecret;
+    if (secret.length < 32 || secret === "local-dev-jwt-secret-change-me") {
+      throw new Error("Session signing is not securely configured");
+    }
     return new TextEncoder().encode(secret);
   }
 
@@ -172,6 +175,7 @@ class SDKServer {
       if (
         !isNonEmptyString(openId) ||
         !isNonEmptyString(appId) ||
+        appId !== ENV.appId ||
         !isNonEmptyString(name)
       ) {
         console.warn("[Auth] Session payload missing required fields");
@@ -244,36 +248,12 @@ class SDKServer {
     }
 
     const sessionUserId = session.openId;
+    if (sessionUserId.startsWith("local-")) {
+      throw ForbiddenError("Legacy local sessions are disabled");
+    }
+
     const signedInAt = new Date();
     let user = await db.getUserByOpenId(sessionUserId);
-
-    // Local username/password sessions never hit the Manus OAuth server
-    if (!user && sessionUserId.startsWith("local-")) {
-      await db.upsertUser({
-        openId: sessionUserId,
-        name: session.name || "Admin",
-        email: "admin@local",
-        loginMethod: "local",
-        role: "admin",
-        lastSignedIn: signedInAt,
-      });
-      user = await db.getUserByOpenId(sessionUserId);
-      if (!user) {
-        // DB unavailable — still allow a synthetic admin so login works offline
-        const now = new Date();
-        return {
-          id: 1,
-          openId: sessionUserId,
-          name: session.name || "Admin",
-          email: "admin@local",
-          loginMethod: "local",
-          role: "admin",
-          createdAt: now,
-          updatedAt: now,
-          lastSignedIn: signedInAt,
-        } as AuthenticatedUser;
-      }
-    }
 
     // If user not in DB, sync from OAuth server automatically
     if (!user) {
