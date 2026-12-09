@@ -33,11 +33,11 @@ const agentRunOptionsInput = z.object({ agentBudget: z.number().int().min(1).max
 
 const activeBatchCancels = new Map<number, { cancelled: boolean }>();
 
-async function persistArmyResults(ownerId: number, runId: number | null | undefined, entries: Array<{ event: z.infer<typeof radarEventInput>; result?: Awaited<ReturnType<typeof runAgentArmy>> }>) {
+async function persistArmyResults(ownerId: number, runId: number | null | undefined, entries: Array<{ event: EarlyWarningItem; result?: Awaited<ReturnType<typeof runAgentArmy>> }>) {
   if (!runId) return;
   for (const entry of entries) {
     if (!entry.result) continue;
-    const runEventId = await createAgentRunEvent({ ownerId, runId, eventId: entry.result.eventId, eventTitle: entry.event.title, eventUrl: entry.event.url, severity: entry.event.severity, status: entry.result.consensus.canPaperTest ? "completed" : "failed", consensus: entry.result.consensus as unknown as Record<string, unknown>, analyses: entry.result.analyses as unknown as unknown[] });
+    const runEventId = await createAgentRunEvent({ ownerId, runId, eventId: entry.result.eventId, status: entry.result.consensus.canPaperTest ? "completed" : "failed", consensus: entry.result.consensus as unknown as Record<string, unknown> });
     if (runEventId) {
       await appendAuditEventToDb({ ownerId, eventType: "agent_army_consensus", entityType: "early_warning", entityId: runEventId, payload: { eventId: entry.result.eventId, runId: entry.result.runId, model: entry.result.model, consensus: entry.result.consensus } });
     }
