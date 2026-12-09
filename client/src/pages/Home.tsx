@@ -1,7 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 import { useEffect, useMemo, useState } from "react";
-import { startLogin } from "@/const";
+import { LoginForm } from "@/components/LoginForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -79,9 +79,8 @@ function latestRadarUpdate(items: Array<{ retrievedAt: string }> | undefined) {
 export default function Home() {
   const { user, loading } = useAuth();
   const [location] = useLocation();
-  const [loginError, setLoginError] = useState<string | null>(null);
   if (loading) return <div className="loading-state"><Sparkles className="animate-pulse" /> Initializing private command center…</div>;
-  if (!user) return <div className="auth-gate"><div className="auth-mark"><LockKeyhole /></div><p className="eyebrow">PRIVATE RESEARCH ENVIRONMENT</p><h1>Market intelligence, with an audit trail.</h1><p>Sign in to access your watchlists, agent workspaces, paper-trading experiments, and risk controls.</p><Button onClick={() => setLoginError(startLogin())} size="lg">Sign in securely <ChevronRight /></Button>{loginError ? <p role="alert" className="text-sm text-destructive">{loginError}</p> : null}<span className="auth-note"><ShieldCheck /> Live trading is disabled by default</span></div>;
+  if (!user) return <div className="auth-gate"><div className="auth-mark"><LockKeyhole /></div><p className="eyebrow">PRIVATE RESEARCH ENVIRONMENT</p><h1>Market intelligence, with an audit trail.</h1><p>Sign in with your username and password to reach your watchlists, agent workspaces, paper-trading experiments, and risk controls.</p><LoginForm /><span className="auth-note"><ShieldCheck /> Live trading is disabled by default</span></div>;
 
   if (location !== "/") return <ModulePage location={location} />;
 

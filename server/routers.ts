@@ -22,9 +22,10 @@ import { createHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat";
 import { sdk } from "./_core/sdk";
 import { TRPCError } from "@trpc/server";
 
-// Hardcoded local credentials (works even when no env vars are set on Vercel)
-const LOCAL_USERNAME = "admin";
-const LOCAL_PASSWORD = "admin123";
+// Local username/password sign-in. AUTH_USERNAME / AUTH_PASSWORD override these
+// defaults, which keep sign-in working when no environment variables are set.
+const LOCAL_USERNAME = process.env.AUTH_USERNAME?.trim() || "admin";
+const LOCAL_PASSWORD = process.env.AUTH_PASSWORD?.trim() || "admin123";
 const LOCAL_OPEN_ID = "local-admin";
 
 const radarEventInput = z.object({ provider: z.enum(["gdelt", "google-news", "bbc-news", "stale-cache"]).default("gdelt"), id: z.string().max(160), title: z.string().min(1).max(500), url: z.string().url(), publishedAt: z.string(), retrievedAt: z.string(), source: z.string(), sourceTier: z.enum(["discovery", "financial-media", "official"]), severity: z.enum(["low", "medium", "high"]), markets: z.array(z.string()).max(12), entities: z.array(z.string()).max(24).optional(), summary: z.string().max(2000).optional() });

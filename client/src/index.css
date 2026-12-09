@@ -121,3 +121,14 @@
 .macro-release a:hover { color:#6ce2c2; }
 .macro-release-meta { color:#8195a2; font-size:.62rem; line-height:1.45; }
 .macro-context-panel > .disclaimer { display:block; line-height:1.5; padding:.25rem 0; }
+
+@layer components {
+  .auth-form { width:100%; max-width:320px; display:flex; flex-direction:column; gap:.7rem; margin-top:.35rem; text-align:left; }
+  .auth-form label { display:flex; flex-direction:column; gap:.35rem; color:#8294a1; font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; }
+  .auth-form label input { background:#0d1721; border-color:#2a4053; color:#e8f0f5; height:2.6rem; font-size:.9rem; }
+  .auth-form button { width:100%; margin-top:.2rem; }
+  .auth-form button svg { width:16px; }
+  .auth-error { color:#ef9b88; font-size:.72rem; margin:0; text-align:center; }
+  /* Keep the sign-in button clear of the fixed mobile bottom nav. */
+  @media (max-width: 760px) { .auth-gate { min-height:auto; padding:2.5rem 0 5.5rem; } }
+}
