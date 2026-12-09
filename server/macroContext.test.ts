@@ -57,6 +57,9 @@ describe("macro surprise analysis", () => {
     };
     const fetchMock = vi.fn(goodResponse);
     vi.stubGlobal("fetch", fetchMock);
+    // Pin the clock inside the FRED sample data's window so the 90-day
+    // policy-rate staleness warning does not depend on when CI runs.
+    vi.setSystemTime(new Date("2026-08-10T00:00:00Z"));
     const fresh = await buildMacroContext();
     expect(fresh.providerStatus).toBe("fresh");
     vi.setSystemTime(Date.now() + 5 * 60_000 + 1);

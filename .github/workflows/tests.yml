@@ -26,7 +26,5 @@ jobs:
       - name: Type check
         run: pnpm check
 
-      # server/massive.api.test.ts is an integration test that needs a real
-      # MASSIVE_API_KEY; run every other suite.
       - name: Run unit tests
-        run: pnpm vitest run --exclude "server/massive.api.test.ts"
+        run: pnpm test

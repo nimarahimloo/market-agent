@@ -54,7 +54,9 @@ describe("auth.logout", () => {
     expect(clearedCookies[0]?.options).toMatchObject({
       maxAge: -1,
       secure: true,
-      sameSite: "none",
+      // cookies.ts deliberately serves same-origin Vercel deployments with
+      // sameSite: "lax" instead of "none".
+      sameSite: "lax",
       httpOnly: true,
       path: "/",
     });

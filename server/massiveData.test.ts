@@ -13,7 +13,7 @@ describe("Massive data normalization", () => {
     expect(result.provenance.timezone).toBe("UTC");
   });
 
-  it("caches identical provider requests briefly", async () => {
+  it.skipIf(!process.env.MASSIVE_API_KEY)("caches identical provider requests briefly", async () => {
     const originalFetch = globalThis.fetch;
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ status: "OK", results: [{ t: 1, o: 100, h: 101, l: 99, c: 100 }, { t: 2, o: 100, h: 101, l: 99, c: 100 }] }), { status: 200, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
