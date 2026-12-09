@@ -32,8 +32,8 @@ export function registerOAuthRoutes(app: Express) {
     res.clearCookie(OAUTH_STATE_COOKIE, { path: "/", secure: true, sameSite: "none" });
 
     try {
-      const tokenResponse = await sdk.exchangeCodeForToken(code, state);
-      const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
+      const tokenResponse = await sdk.getTokenByCode(code, state);
+      const userInfo = await sdk.getUserInfoByToken(tokenResponse);
 
       if (!userInfo.openId) {
         res.status(400).json({ error: "openId missing from user info" });
