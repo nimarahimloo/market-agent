@@ -1,9 +1,9 @@
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { appendAuditEventToDb, createAgentRun, createAgentRunEvent, getAgentOutputsByOwner, getAgentRunEventsByOwner, getAgentRunsByOwner, getAuditEventsByOwner, getHistoricalDataRunsByOwner, getHistoricalDatasetsByOwner, getIntegrationsByOwner, getIntelligenceByOwner, getInstrumentsByOwner, getOpportunityHistoryByOwner, getOpportunityRecordsByOwner, getRecentWatchdogEventsByOwner, getPaperAlertsByOwner, getRiskControlsByOwner, getSignalsByOwner, getSimulationsByOwner, getWalletConnectionByOwner, getWalletConnectionByTaskUid, markWalletHeartbeat, markWalletReadAt, recordAgentOutput, recordHistoricalDataRun, recordHistoricalDataset, recordPaperAlert, updateAgentRun, updateOpportunityRecord, updateWalletMonitor, upsertOpportunityRecord, upsertWalletConnection, upsertUser, getUserByOpenId } from "./db";
+import { appendAuditEventToDb, createAgentRun, createAgentRunEvent, getAgentOutputsByOwner, getAgentRunEventsByOwner, getAgentRunsByOwner, getAuditEventsByOwner, getHistoricalDataRunsByOwner, getHistoricalDatasetsByOwner, getIntegrationsByOwner, getIntelligenceByOwner, getInstrumentsByOwner, getOpportunityHistoryByOwner, getOpportunityRecordsByOwner, getRecentWatchdogEventsByOwner, getPaperAlertsByOwner, getRiskControlsByOwner, getSignalsByOwner, getSimulationsByOwner, getWalletConnectionByOwner, getWalletConnectionByTaskUid, markWalletHeartbeat, markWalletReadAt, recordAgentOutput, recordHistoricalDataRun, recordHistoricalDataset, recordPaperAlert, updateAgentRun, updateOpportunityRecord, updateWalletMonitor, upsertOpportunityRecord, upsertWalletConnection } from "./db";
 import { fetchMassiveHistorical } from "./massiveData";
 import { runAgentArmy, runAgentArmyBatch } from "./agentOrchestrator";
 import { parseFlatFileChunks, type FlatFileMapping } from "../shared/flatFile";
@@ -19,14 +19,7 @@ import { fetchReadOnlyWalletPortfolio, validatePublicWalletAddress, walletNetwor
 import { getSessionTokenFromRequest } from "./sessionToken";
 import { deriveWalletMonitorState, shouldChangeWalletMonitor } from "../shared/walletMonitor";
 import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat";
-import { sdk } from "./_core/sdk";
 import { TRPCError } from "@trpc/server";
-
-// Local username/password sign-in. AUTH_USERNAME / AUTH_PASSWORD override these
-// defaults, which keep sign-in working when no environment variables are set.
-const LOCAL_USERNAME = process.env.AUTH_USERNAME?.trim() || "admin";
-const LOCAL_PASSWORD = process.env.AUTH_PASSWORD?.trim() || "admin123";
-const LOCAL_OPEN_ID = "local-admin";
 
 const radarEventInput = z.object({ provider: z.enum(["gdelt", "google-news", "bbc-news", "stale-cache"]).default("gdelt"), id: z.string().max(160), title: z.string().min(1).max(500), url: z.string().url(), publishedAt: z.string(), retrievedAt: z.string(), source: z.string(), sourceTier: z.enum(["discovery", "financial-media", "official"]), severity: z.enum(["low", "medium", "high"]), markets: z.array(z.string()).max(12), entities: z.array(z.string()).max(24).default([]), tone: z.number().default(0), corroboration: z.enum(["single-source", "cross-source"]).default("single-source"), confidence: z.number().min(0).max(100).default(50), leadTimeEstimateMinutes: z.number().min(0).max(60 * 24 * 30).default(0), freshness: z.enum(["fresh", "aging", "stale"]).default("aging") });
 const agentRunOptionsInput = z.object({ agentBudget: z.number().int().min(1).max(20).optional(), retryCount: z.number().int().min(0).max(3).optional(), modelId: z.string().max(120).optional() }).optional();
@@ -59,61 +52,8 @@ export const appRouter = router({
         username: z.string().min(1).max(64),
         password: z.string().min(1).max(128),
       }))
-      .mutation(async ({ ctx, input }) => {
-        if (input.username !== LOCAL_USERNAME || input.password !== LOCAL_PASSWORD) {
-          throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid username or password" });
-        }
-        try {
-          await upsertUser({
-            openId: LOCAL_OPEN_ID,
-            name: "Admin",
-            email: "admin@local",
-            loginMethod: "local",
-            role: "admin",
-            lastSignedIn: new Date(),
-          });
-        } catch (err) {
-          console.warn("[Auth] upsertUser on login failed (DB may be offline):", err);
-        }
-        let sessionToken: string;
-        try {
-          sessionToken = await sdk.createSessionToken(LOCAL_OPEN_ID, {
-            name: "Admin",
-            expiresInMs: ONE_YEAR_MS,
-          });
-        } catch (err) {
-          console.error("[Auth] createSessionToken failed:", err);
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "Could not create session. Check JWT_SECRET is set.",
-          });
-        }
-        const cookieOptions = getSessionCookieOptions(ctx.req);
-        try {
-          ctx.res.cookie(COOKIE_NAME, sessionToken, {
-            ...cookieOptions,
-            maxAge: ONE_YEAR_MS,
-          });
-        } catch (cookieErr) {
-          console.warn("[Auth] res.cookie failed (client will use Bearer fallback):", cookieErr);
-        }
-        const user = await getUserByOpenId(LOCAL_OPEN_ID);
-        const now = new Date();
-        return {
-          success: true as const,
-          sessionToken,
-          user: user ?? {
-            id: 1,
-            openId: LOCAL_OPEN_ID,
-            name: "Admin",
-            email: "admin@local",
-            loginMethod: "local",
-            role: "admin" as const,
-            createdAt: now,
-            updatedAt: now,
-            lastSignedIn: now,
-          },
-        };
+      .mutation(() => {
+        throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Password sign-in is temporarily unavailable." });
       }),
   }),
   market: router({

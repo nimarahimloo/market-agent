@@ -80,7 +80,7 @@ export default function Home() {
   const { user, loading } = useAuth();
   const [location] = useLocation();
   if (loading) return <div className="loading-state"><Sparkles className="animate-pulse" /> Initializing private command center…</div>;
-  if (!user) return <div className="auth-gate"><div className="auth-mark"><LockKeyhole /></div><p className="eyebrow">PRIVATE RESEARCH ENVIRONMENT</p><h1>Market intelligence, with an audit trail.</h1><p>Sign in with your username and password to reach your watchlists, agent workspaces, paper-trading experiments, and risk controls.</p><LoginForm /><span className="auth-note"><ShieldCheck /> Live trading is disabled by default</span></div>;
+  if (!user) return <div className="auth-gate"><div className="auth-mark"><LockKeyhole /></div><p className="eyebrow">PRIVATE RESEARCH ENVIRONMENT</p><h1>Market intelligence, with an audit trail.</h1><p>Access to your watchlists, agent workspaces, and risk controls requires a secure account.</p><LoginForm /><span className="auth-note"><ShieldCheck /> Live trading is disabled by default</span></div>;
 
   if (location !== "/") return <ModulePage location={location} />;
 
